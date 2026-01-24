@@ -1,121 +1,135 @@
-# node-typescript-boilerplate
+# Primo Merge
 
-[![Sponsor][sponsor-badge]][sponsor]
 [![TypeScript version][ts-badge]][typescript-5-7]
 [![Node.js version][nodejs-badge]][nodejs]
-[![APLv2][license-badge]][license]
-[![Build Status - GitHub Actions][gha-badge]][gha-ci]
 
-👩🏻‍💻 Developer Ready: A comprehensive template. Works out of the box for most [Node.js][nodejs] projects.
+A TypeScript implementation of a 3-way array merge function that efficiently combines three sorted collections into a single sorted array in ascending order.
 
-🏃🏽 Instant Value: All basic tools included and configured:
+## Problem Statement
 
-- [TypeScript][typescript] [5.7][typescript-5-7]
-- [ESM][esm]
-- [ESLint][eslint] with some initial rules recommendation
-- [Vitest][vitest] for fast unit testing and code coverage
-- Type definitions for Node.js
-- [Prettier][prettier] to enforce consistent code style
-- NPM [scripts](#available-scripts) for common operations
-- [EditorConfig][editorconfig] for consistent coding style
-- Reproducible environments thanks to [Volta][volta]
-- Example configuration for [GitHub Actions][gh-actions]
-- Simple example of TypeScript code and unit test
+Implement a `merge` function with the following interface:
 
-🤲 Free as in speech: available under the APLv2 license.
+```typescript
+merge(collection_1: number[], collection_2: number[], collection_3: number[]): number[]
+```
+
+**Requirements:**
+- Returns a sorted array in ascending order
+- `collection_1` is already sorted from **max to min** (descending)
+- `collection_2` and `collection_3` are already sorted from **min to max** (ascending)
+- **No built-in sort functions allowed**
+
+## Algorithm
+
+The solution uses a **3-way merge** approach:
+
+1. **`mergeAccending`**: Merges two ascending arrays using a two-pointer technique (O(n + m) time complexity)
+2. **`merge3`**: First merges `collection_2` and `collection_3`, then merges the result with `collection_1` by starting from the smallest value in the descending array
+
+**Time Complexity**: O(n + m + k) where n, m, k are the array lengths
+**Space Complexity**: O(n + m + k) for the result array
 
 ## Getting Started
 
-This project is intended to be used with the latest Active LTS release of [Node.js][nodejs].
+This project requires [Node.js][nodejs] (v22 or later) and npm.
 
-### Use as a repository template
+### Setup
 
-To start, just click the **[Use template][repo-template-action]** link (or the green button). Start adding your code in the `src` and unit tests in the `__tests__` directories.
-
-### Clone repository
-
-To clone the repository, use the following commands:
+1. Clone the repository and navigate to the project directory
+2. Install dependencies:
 
 ```sh
-git clone https://github.com/jsynowiec/node-typescript-boilerplate
-cd node-typescript-boilerplate
 npm install
 ```
 
-### Download latest release
+## Running the Project
 
-Download and unzip the current **main** branch or one of the tags:
+### Run Unit Tests
+
+Execute the test suite with comprehensive coverage:
 
 ```sh
-wget https://github.com/jsynowiec/node-typescript-boilerplate/archive/main.zip -O node-typescript-boilerplate.zip
-unzip node-typescript-boilerplate.zip && rm node-typescript-boilerplate.zip
+npm test
 ```
 
-## Available Scripts
+This runs all unit tests using [Vitest][vitest], including tests for:
+- `merge3`: 3-way merge with descending + 2 ascending arrays
+- `mergeAccending`: 2-way merge of ascending arrays
+- Edge cases: empty arrays, single elements, duplicates
 
-- `clean` - remove coverage data, cache and transpiled files,
-- `prebuild` - lint source files and tests before building,
-- `build` - transpile TypeScript to ES6,
-- `build:watch` - interactive watch mode to automatically transpile source files,
-- `lint` - lint source files and tests,
-- `prettier` - reformat files,
-- `test` - run tests,
-- `test:watch` - interactive watch mode to automatically re-run tests
-- `test:coverage` - run test and print out test coverage
+### Run Tests in Watch Mode
 
-## Additional Information
+For development, run tests in watch mode to automatically re-run on file changes:
 
-### Why include Volta
+```sh
+npm run test:watch
+```
 
-I recommend to [install][volta-getting-started] Volta and use it to manage your project's toolchain.
+### Build the Project
 
-[Volta][volta]’s toolchain always keeps track of where you are, it makes sure the tools you use always respect the settings of the project you’re working on. This means you don’t have to worry about changing the state of your installed software when switching between projects. For example, it's [used by engineers at LinkedIn][volta-tomdale] to standardize tools and have reproducible development environments.
+Transpile TypeScript to ES6:
 
-### Why Vitest instead of Jest
+```sh
+npm run build
+```
 
-I recommend using [Vitest][vitest] for unit and integration testing of your TypeScript code.
+### Additional Scripts
 
-In 2023, my team and I gradually switched from Jest to [Vitest][vitest] in all the projects. We've found out that generally, Vitest is faster than Jest, especially for large test suits. Furthermore, Vitest has native support for ES modules, is easier to configure, and has a much nicer developer experience when used with TypeScript. For example, when working with mocks, spies and types.
+- `npm run clean` - Remove coverage data, cache, and transpiled files
+- `npm run lint` - Lint source files and tests
+- `npm run prettier` - Reformat code with Prettier
+- `npm run test:coverage` - Run tests and generate coverage report
 
-Nevertheless, the choice of specific tooling always depends on the specific requirements and characteristics of the project.
+## Usage Example
 
-### ES Modules
+```typescript
+import { merge3 } from './src/main.js';
 
-This template uses native [ESM][esm]. Make sure to read [this][nodejs-esm], and [this][ts47-esm] first.
+// collection_1: descending (max to min)
+// collection_2, collection_3: ascending (min to max)
+const result = merge3([10, 5, 2], [0, 1, 3], [3, 4, 5]);
 
-If your project requires CommonJS, you will have to [convert to ESM][sindresorhus-esm].
+console.log(result);
+// Output: [0, 1, 2, 3, 3, 4, 5, 5, 10]
+```
 
-Please do not open issues for questions regarding CommonJS or ESM on this repo.
+## Project Structure
 
-## Backers & Sponsors
+```
+primo-merge/
+├── src/
+│   └── main.ts              # Implementation of merge functions
+├── __tests__/
+│   ├── unit/
+│   │   └── main.test.ts     # Comprehensive unit tests
+│   └── vitest.config.ts     # Vitest configuration
+├── package.json
+├── tsconfig.json
+└── README.md
+```
 
-Support this project by becoming a [sponsor][sponsor].
+## Technical Stack
 
-## License
+- **[TypeScript][typescript]** 5.7 - Type-safe JavaScript
+- **[Vitest][vitest]** - Fast unit testing framework with native ESM support
+- **[ESLint][eslint]** - Code linting
+- **[Prettier][prettier]** - Code formatting
+- Native **[ES Modules][esm]**
 
-Licensed under the APLv2. See the [LICENSE](https://github.com/jsynowiec/node-typescript-boilerplate/blob/main/LICENSE) file for details.
+### Why Vitest?
+
+This project uses [Vitest][vitest] for unit testing because it:
+- Has native support for ES modules
+- Is faster than Jest, especially for large test suites
+- Provides excellent TypeScript integration
+- Has a better developer experience with mocks and types
 
 [ts-badge]: https://img.shields.io/badge/TypeScript-5.7-blue.svg
 [nodejs-badge]: https://img.shields.io/badge/Node.js-22-blue.svg
 [nodejs]: https://nodejs.org/dist/latest-v22.x/docs/api/
-[gha-badge]: https://github.com/jsynowiec/node-typescript-boilerplate/actions/workflows/nodejs.yml/badge.svg
-[gha-ci]: https://github.com/jsynowiec/node-typescript-boilerplate/actions/workflows/nodejs.yml
 [typescript]: https://www.typescriptlang.org/
 [typescript-5-7]: https://devblogs.microsoft.com/typescript/announcing-typescript-5-7/
-[license-badge]: https://img.shields.io/badge/license-APLv2-blue.svg
-[license]: https://github.com/jsynowiec/node-typescript-boilerplate/blob/main/LICENSE
-[sponsor-badge]: https://img.shields.io/badge/♥-Sponsor-fc0fb5.svg
-[sponsor]: https://github.com/sponsors/jsynowiec
 [eslint]: https://github.com/eslint/eslint
 [prettier]: https://prettier.io
-[volta]: https://volta.sh
-[volta-getting-started]: https://docs.volta.sh/guide/getting-started
-[volta-tomdale]: https://twitter.com/tomdale/status/1162017336699838467
-[gh-actions]: https://github.com/features/actions
-[repo-template-action]: https://github.com/jsynowiec/node-typescript-boilerplate/generate
 [esm]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
-[sindresorhus-esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
-[nodejs-esm]: https://nodejs.org/docs/latest-v16.x/api/esm.html
-[ts47-esm]: https://devblogs.microsoft.com/typescript/announcing-typescript-4-7/#esm-nodejs
-[editorconfig]: https://editorconfig.org
 [vitest]: https://vitest.dev
